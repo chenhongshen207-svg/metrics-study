@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="计量经济学学习站 - 回归分析、模型诊断、时间序列、面板数据、操作速查">
+<title>计量经济学</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0e17;--bg-card:#111827;--bg-card2:#1a1f2e;--primary:#8b5cf6;--primary2:#7c3aed;--accent:#f59e0b;--gold:#e8b84b;--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;--border:rgba(255,255,255,0.06);--radius:16px;--radius-sm:10px;--font:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+.top-nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:10px 5%;display:flex;justify-content:space-between;align-items:center;background:rgba(10,14,23,0.82);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{font-size:1.3rem;font-weight:700;color:var(--primary);text-decoration:none}
+.nav-logo span{color:var(--text)}
+.nav-links{display:flex;gap:8px;list-style:none;flex-wrap:wrap}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:0.75rem;transition:all 0.3s;padding:4px 8px;border-radius:6px}
+.nav-links a:hover,.nav-links a.active{color:var(--primary);background:rgba(139,92,246,0.08)}
+.section{padding:50px 5%;max-width:1100px;margin:0 auto}
+.section-title{text-align:center;margin-bottom:24px}
+.section-title h2{font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:700}
+.section-title h2 span{color:var(--primary)}
+.section-title p{color:var(--text2);font-size:0.85rem}
+.hero{text-align:center;padding:14vh 5% 6vh;background:radial-gradient(ellipse at 50% 40%,#1f1135 0%,#0a0e17 50%,#08060f 100%)}
+.hero h1{font-size:clamp(2rem,4vw,3rem);font-weight:800;margin-bottom:6px}
+.hero h1 span{color:var(--primary)}
+.hero p{color:var(--text2);max-width:550px;margin:0 auto 16px;font-size:0.88rem}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-width:900px;margin:0 auto}
+.module-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px;text-align:center;cursor:pointer;transition:all 0.3s;text-decoration:none;color:var(--text)}
+.module-card:hover{transform:translateY(-3px);border-color:rgba(139,92,246,0.2)}
+.module-card .icon{font-size:1.8rem;margin-bottom:6px}
+.module-card h3{font-size:0.9rem;margin-bottom:3px}
+.module-card p{color:var(--text2);font-size:0.75rem;line-height:1.4}
+.subnav{display:flex;gap:6px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.subnav-item{padding:6px 14px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-size:0.78rem;transition:all 0.3s}
+.subnav-item.active,.subnav-item:hover{border-color:var(--primary);color:var(--primary);background:rgba(139,92,246,0.08)}
+.content-area{max-width:900px;margin:0 auto}
+.content-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:20px;margin-bottom:12px;transition:all 0.3s}
+.content-card:hover{border-color:rgba(139,92,246,0.12)}
+.content-card h3{font-size:0.9rem;color:var(--primary);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.content-card .meta{font-size:0.72rem;color:var(--text3);margin-bottom:6px}
+.content-card p,.content-card li{color:var(--text2);font-size:0.83rem;line-height:1.6}
+.content-card ul{list-style:none;padding:0}
+.content-card ul li{padding:3px 0;padding-left:14px;position:relative}
+.content-card ul li::before{content:'▸';position:absolute;left:0;color:var(--primary)}
+.content-card .formula{font-family:'Courier New',monospace;font-size:0.85rem;color:var(--gold);background:var(--bg-card2);padding:4px 10px;border-radius:4px;display:inline-block;margin:2px 0}
+.content-card .note{font-size:0.75rem;color:var(--text3);font-style:italic;margin-top:4px}
+.checklist-progress{height:6px;background:var(--bg-card2);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.checklist-progress .fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:3px;transition:width 0.5s;width:0%}
+.checklist-item{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;margin-bottom:4px;cursor:pointer}
+.checklist-item:hover{background:rgba(139,92,246,0.03)}
+.checklist-item input[type=checkbox]{margin-top:4px;width:14px;height:14px;accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+.checklist-item .label{font-size:0.82rem;color:var(--text);flex:1}
+.checklist-item.done .label{color:var(--text3);text-decoration:line-through}
+.tag{display:inline-block;padding:1px 8px;border-radius:3px;font-size:0.68rem;font-weight:600;margin-right:4px}
+.tag-blue{background:rgba(37,99,235,0.15);color:#3b82f6}
+.tag-green{background:rgba(34,197,94,0.15);color:#22c55e}
+.tag-gold{background:rgba(232,184,75,0.15);color:var(--gold)}
+.tag-red{background:rgba(239,68,68,0.15);color:#ef4444}
+.tag-purple{background:rgba(139,92,246,0.15);color:var(--primary)}
+.footer{text-align:center;padding:24px 5%;border-top:1px solid var(--border);color:var(--text3);font-size:0.78rem}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;background:none;border:none;padding:4px}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text);border-radius:2px}
+@media(max-width:860px){
+  .hamburger{display:flex}
+  .nav-links{display:none}
+  .nav-links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(10,14,23,0.95);padding:16px;border-bottom:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="#" class="nav-logo">计量<span>经济学</span></a>
+  <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')"><span></span><span></span><span></span></button>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="scrollToTop()">首页</a></li>
+    <li><a href="#" onclick="scrollToSection('review')">基础回顾</a></li>
+    <li><a href="#" onclick="scrollToSection('regression')">线性回归</a></li>
+    <li><a href="#" onclick="scrollToSection('diagnostics')">模型诊断</a></li>
+    <li><a href="#" onclick="scrollToSection('ts')">时间序列</a></li>
+    <li><a href="#" onclick="scrollToSection('panel')">面板与IV</a></li>
+    <li><a href="#" onclick="scrollToSection('logit')">离散选择</a></li>
+    <li><a href="#" onclick="scrollToSection('software')">操作速查</a></li>
+    <li><a href="#" onclick="scrollToSection('formulas')">公式</a></li>
+    <li><a href="#" onclick="scrollToSection('checklist')">Checklist</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <h1>计量<span>经济学</span></h1>
+  <p>从入门到进阶 · 回归分析 · 模型诊断 · 时间序列 · 面板数据 · 操作速查</p>
+  <div class="module-grid">
+    <div class="module-card" onclick="scrollToSection('review')"><div class="icon">📐</div><h3>基础回顾</h3><p>概率论与统计学基础</p></div>
+    <div class="module-card" onclick="scrollToSection('regression')"><div class="icon">📈</div><h3>线性回归</h3><p>OLS、推断、虚拟变量</p></div>
+    <div class="module-card" onclick="scrollToSection('diagnostics')"><div class="icon">🔬</div><h3>模型诊断</h3><p>异方差/自相关/多重共线性</p></div>
+    <div class="module-card" onclick="scrollToSection('ts')"><div class="icon">📊</div><h3>时间序列</h3><p>平稳性/ARIMA/协整/VAR</p></div>
+    <div class="module-card" onclick="scrollToSection('panel')"><div class="icon">📋</div><h3>面板与IV</h3><p>FE/RE/Hausman/2SLS</p></div>
+    <div class="module-card" onclick="scrollToSection('logit')"><div class="icon">🎯</div><h3>离散选择</h3><p>Logit/Probit/多项模型</p></div>
+    <div class="module-card" onclick="scrollToSection('software')"><div class="icon">💻</div><h3>操作速查</h3><p>Stata/R/Python命令</p></div>
+    <div class="module-card" onclick="scrollToSection('formulas')"><div class="icon">📝</div><h3>公式</h3><p>核心公式速查</p></div>
+    <div class="module-card" onclick="scrollToSection('checklist')"><div class="icon">✅</div><h3>Checklist</h3><p>学习进度追踪</p></div>
+  </div>
+</section>
+
+<section class="section" id="review">
+  <div class="section-title"><h2>基础<span>回顾</span></h2><p>学习计量经济学所需的概率论与统计学基础</p></div>
+  <div class="content-area" id="reviewContent"></div>
+</section>
+
+<section class="section" id="regression">
+  <div class="section-title"><h2>线性<span>回归</span></h2><p>一元与多元线性回归、OLS估计、假设检验</p></div>
+  <div class="subnav" id="regNav"></div>
+  <div class="content-area" id="regContent"></div>
+</section>
+
+<section class="section" id="diagnostics">
+  <div class="section-title"><h2>模型<span>诊断</span></h2><p>检验和解决经典假设违背问题</p></div>
+  <div class="content-area" id="diagContent"></div>
+</section>
+
+<section class="section" id="ts">
+  <div class="section-title"><h2>时间<span>序列</span></h2><p>平稳性、ARIMA、协整、VAR模型</p></div>
+  <div class="content-area" id="tsContent"></div>
+</section>
+
+<section class="section" id="panel">
+  <div class="section-title"><h2>面板数据 <span>& IV</span></h2><p>面板数据模型与工具变量法</p></div>
+  <div class="content-area" id="panelContent"></div>
+</section>
+
+<section class="section" id="logit">
+  <div class="section-title"><h2>离散选择<span>模型</span></h2><p>二元选择、多项选择、有序选择模型</p></div>
+  <div class="content-area" id="logitContent"></div>
+</section>
+
+<section class="section" id="software">
+  <div class="section-title"><h2>操作<span>速查</span></h2><p>Stata / R / Python 常用计量命令</p></div>
+  <div class="subnav" id="softNav"></div>
+  <div class="content-area" id="softContent"></div>
+</section>
+
+<section class="section" id="formulas">
+  <div class="section-title"><h2>核心<span>公式</span></h2><p>计量经济学关键公式速查</p></div>
+  <div class="content-area" id="formulaContent"></div>
+</section>
+
+<section class="section" id="checklist">
+  <div class="section-title"><h2>学习<span>Checklist</span></h2><p>系统学习计量经济学的路线图</p></div>
+  <div class="checklist-progress" id="clProgress"><div class="fill" id="clFill"></div></div>
+  <div style="max-width:600px;margin:0 auto" id="checklistContent"></div>
+</section>
+
+<footer class="footer"><p>计量经济学学习站 — 原理、方法与软件操作</p></footer>
+
+<script>
+const reviewData = [
+  { name: '随机变量与分布', items: [
+    '随机变量：离散型（伯努利、二项、泊松）vs 连续型（均匀、正态、卡方、t、F）',
+    '概率密度函数 f(x) 与累积分布函数 F(x) = P(X ≤ x)',
+    '正态分布 X ~ N(µ, σ²)：最核心的分布，中心极限定理的基础',
+    't分布：小样本推断的关键，自由度→大时趋近正态',
+    'F分布：方差比较和回归整体显著性检验的基础',
+    '卡方分布：方差检验和拟合优度检验的基础'
+  ]},
+  { name: '期望与方差', items: [
+    '期望 E[X] = Σ x·P(x)（离散）/ ∫ x·f(x)dx（连续），衡量分布中心',
+    '方差 Var(X) = E[(X-µ)²] = E[X²] - µ²，衡量离散程度',
+    '协方差 Cov(X,Y) = E[(X-µx)(Y-µy)]，衡量两个变量的线性关系方向',
+    '相关系数 ρ = Cov(X,Y) / (σx·σy)，标准化后的协方差，范围[-1,1]',
+    '条件期望 E[Y|X]：给定X下Y的期望，回归分析的基石',
+    '迭代期望律：E[Y] = E[E[Y|X]] 和 Var(Y) = E[Var(Y|X)] + Var(E[Y|X])'
+  ]},
+  { name: '大数定律与中心极限定理', items: [
+    '大数定律（LLN）：样本均值依概率收敛于总体期望，n→∞时 X̄ → µ',
+    '中心极限定理（CLT）：样本均值的分布趋近正态 N(µ, σ²/n)，无论总体分布',
+    'CLT是计量经济学的理论基础——它保证了OLS估计量的渐近正态性',
+    '渐近性质：一致性（n→∞估计量趋近真值）+ 渐近正态性（估计量分布趋近正态）'
+  ]},
+  { name: '参数估计', items: [
+    '点估计：用样本统计量估计总体参数（如 X̄ 估计 µ）',
+    '区间估计：在点估计基础上给出置信区间 [θ̂ - z·se, θ̂ + z·se]',
+    'OLS（普通最小二乘法）：最小化残差平方和 Σ(yi - ŷi)²',
+    'MLE（最大似然估计）：最大化样本出现的概率，渐近有效',
+    'GMM（广义矩估计）：利用矩条件进行估计，IV估计的基础',
+    '估计量评价标准：无偏性、有效性、一致性'
+  ]},
+  { name: '假设检验基础', items: [
+    '原假设 H0 vs 备择假设 H1：通常H0为"无效应"，H1为"有效应"',
+    '第一类错误（α）：拒绝真的H0；第二类错误（β）：接受假的H0',
+    'p值：在原假设成立下观察到当前结果（或更极端）的概率',
+    'p < α 时拒绝H0（α通常取0.05或0.01）',
+    't检验：检验单个系数是否等于某值；F检验：检验多个联合约束',
+    '检验功效 = 1 - β：正确拒绝错误H0的概率，大样本更易拒绝H0'
+  ]}
+];
+
+function renderReview() {
+  document.getElementById('reviewContent').innerHTML = reviewData.map(r => `
+    <div class="content-card">
+      <h3>${r.name}</h3>
+      <ul>${r.items.map(i => `<li>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+const regData = [
+  { id: 'simple', name: '一元线性回归', items: [
+    '模型形式：yi = β0 + β1 xi + εi，其中β0截距 β1斜率 εi误差项',
+    'OLS估计量：β̂1 = Σ(xi-x̄)(yi-ȳ) / Σ(xi-x̄)²，最小化残差平方和',
+    'β̂1的方差：Var(β̂1) = σ² / Σ(xi-x̄)²，σ² = RSS/(n-2)',
+    '拟合优度 R² = ESS/TSS = 1 - RSS/TSS，解释X对Y变异的解释程度',
+    't检验 H0: β1=0，t = β̂1/se(β̂1) ~ t(n-2)，检验X是否显著影响Y',
+    '预测：ŷ0 = β̂0 + β̂1 x0，预测区间考虑估计误差+随机误差',
+    '注意：相关性≠因果关系，遗漏变量可能导致有偏估计'
+  ]},
+  { id: 'multiple', name: '多元线性回归', items: [
+    '模型（矩阵形式）：Y = Xβ + ε，X是n×k矩阵含截距项',
+    'OLS估计量（矩阵）：β̂ = (X\'X)⁻¹X\'Y，k×1向量',
+    'β̂的方差-协方差：Var(β̂|X) = σ²(X\'X)⁻¹',
+    '调整R²：R̄² = 1 - (1-R²)(n-1)/(n-k)，惩罚多余变量',
+    '偏回归系数：β̂j表示控制其他变量后Xj对Y的边际效应',
+    'F检验：H0: β2=β3=...=βq=0，F = [(RSSr-RSSu)/q] / [RSSu/(n-k)]',
+    '方差膨胀因子 VIF = 1/(1-Rj²)，VIF>10表示严重多重共线性'
+  ]},
+  { id: 'dummy', name: '虚拟变量与交互', items: [
+    '虚拟变量（0/1变量）：表示定性特征（性别、地区、季节等）',
+    '解释：系数表示相对于基准组的平均差异',
+    '多分类变量：若一个变量有m个类别，引入m-1个虚拟变量（避免完全共线性）',
+    '交互项：y = β0 + β1x1 + β2x2 + β3(x1×x2)，边际效应取决于交互中的变量',
+    'Chow检验：检验两组数据是否可以用同一个回归模型（结构断点）',
+    '季节调整：使用季度/月度虚拟变量控制季节性波动',
+    '线性概率模型（LPM）：Y=0/1时的OLS，存在异方差和预测值越界问题'
+  ]},
+  { id: 'assume', name: '经典假设（Gauss-Markov）', items: [
+    'MLR.1 线性于参数：模型为 Y = β0 + β1X1 + ... + βkXk + ε',
+    'MLR.2 随机抽样：样本独立同分布',
+    'MLR.3 零条件均值：E[ε|X₁,...,Xk] = 0（关键！外生性）',
+    'MLR.4 无完全共线性：自变量之间不存在严格的线性关系',
+    'MLR.5 同方差性：Var(ε|X) = σ²（常数方差）',
+    'Gauss-Markov定理：MLR.1-5成立时，OLS是最优线性无偏估计（BLUE）',
+    'MLR.6 正态性（可选的）：ε|X ~ N(0,σ²)，保证精确的t/F分布'
+  ]}
+];
+
+let currentReg = 'simple';
+
+function renderRegNav() {
+  document.getElementById('regNav').innerHTML = regData.map(r =>
+    `<span class="subnav-item ${r.id === currentReg ? 'active' : ''}" onclick="switchReg('${r.id}')">${r.name}</span>`
+  ).join('');
+}
+
+function switchReg(id) {
+  currentReg = id;
+  renderRegNav();
+  renderReg();
+}
+
+function renderReg() {
+  const r = regData.find(x => x.id === currentReg);
+  if(!r) return;
+  document.getElementById('regContent').innerHTML = `
+    <div style="background:var(--bg-card2);border-radius:8px;padding:12px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:0.85rem;color:var(--primary);font-weight:600">${r.name}</span>
+    </div>
+    ${r.items.map((s,i) => `<div class="content-card"><h3>${s.split('：')[0]}</h3><p>${s}</p></div>`).join('')}
+  `;
+}
+
+const diagData = [
+  { name: '异方差（Heteroskedasticity）', items: [
+    '定义：Var(εi|X) ≠ Var(εj|X)，即误差项方差随观测变化',
+    '后果：OLS仍无偏但不再有效（BLUE），标准误有偏→t/F检验失效',
+    '诊断：（1）残差vs拟合值散点图（2）Breusch-Pagan检验（3）White检验',
+    'BP检验：ε̂²对X回归，LM = n·Ru² ~ χ²(k)，H0: 同方差',
+    'White检验：更一般，ε̂²对X、X²、交叉项回归',
+    '解决：（1）稳健标准误（Huber-White se），最常用（2）WLS加权最小二乘',
+    '在Stata中使用reg y x1 x2, robust 即可获得稳健标准误'
+  ]},
+  { name: '自相关（Autocorrelation）', items: [
+    '定义：Cov(εi, εj) ≠ 0 for i≠j，常见于时间序列数据',
+    '一阶自回归AR(1)：εt = ρ εt-1 + vt，ρ是自相关系数',
+    '后果：OLS无偏但非有效，标准误通常低估→t值被高估',
+    '诊断：（1）Durbin-Watson检验 DW≈2(1-ρ̂)，DW≈2无自相关',
+    '（2）Breusch-Godfrey LM检验：更一般，可检验高阶自相关',
+    '（3）ACF/PACF图：查看残差的自相关函数',
+    '解决：（1）Newey-West标准误（HAC标准误）（2）可行广义最小二乘FGLS',
+    'Stata：newey y x1 x2, lag(1) 或 tsset time; reg y x1 x2; predict res, resid'
+  ]},
+  { name: '多重共线性（Multicollinearity）', items: [
+    '定义：两个或多个自变量高度相关（但非完全共线性）',
+    '后果：系数估计不精确（标准误大），但估计仍无偏且一致',
+    '判断指标：VIF = 1/(1-Rj²)，VIF>10或均值>1表明严重',
+    '容忍度 Tolerance = 1/VIF，<0.1时严重',
+    '症状：（1）R²很高但单个t检验不显著（2）系数符号不符合预期',
+    '解决方案：（1）增加样本量（2）删除冗余变量（3）主成分分析（4）岭回归',
+    '注意：多重共线性不影响模型预测能力，只影响参数估计精度'
+  ]},
+  { name: '模型设定错误', items: [
+    '遗漏变量偏误：真实模型含z但估计时省略，若z与x相关则β̂有偏且不一致',
+    '方向：若Cov(x,z)>0且βz>0，则遗漏变量导致β̂向上偏误',
+    '无关变量：包含不应包含的变量，估计仍无偏但效率降低',
+    '函数形式错误：如真实关系为非线性但用了线性模型',
+    'RESET检验（Ramsey）：在回归中加入ŷ²、ŷ³，检验其联合显著性',
+    'M检验（Davidson-MacKinnon）：对非嵌套模型进行检验选择',
+    '信息准则：AIC = n·ln(RSS/n) + 2k，BIC = n·ln(RSS/n) + k·ln(n)，越小越好'
+  ]}
+];
+
+function renderDiag() {
+  document.getElementById('diagContent').innerHTML = diagData.map(d => `
+    <div class="content-card">
+      <h3>${d.name}</h3>
+      <ul>${d.items.map(i => `<li>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+const tsData = [
+  { name: '平稳性（Stationarity）', items: [
+    '严平稳：联合分布不随时间平移而变化，条件过强',
+    '弱平稳（协方差平稳）：均值 E[Yt] = µ（常数），方差 Var(Yt) = γ0（常数），协方差 Cov(Yt, Yt-k) = γk 仅与滞后k有关',
+    '白噪声：均值为0、方差为常数、无自相关的序列，εt ~ WN(0,σ²)',
+    '单位根（随机游走）：Yt = Yt-1 + εt，含单位根是非平稳的常见形式',
+    'ADF检验（Augmented Dickey-Fuller）：H0: 存在单位根（非平稳），检验回归ΔYt = α + βt + γYt-1 + ΣΔYt-i + εt',
+    'PP检验：Phillips-Perron检验，对自相关更稳健',
+    '若序列非平稳但一阶差分后平稳→I(1)，差分d次平稳→I(d)'
+  ]},
+  { name: 'ARIMA模型', items: [
+    'AR(p) p阶自回归：Yt = c + φ1Yt-1 + φ2Yt-2 + ... + φpYt-p + εt',
+    'MA(q) q阶移动平均：Yt = µ + εt + θ1εt-1 + ... + θqεt-q',
+    'ARMA(p,q)：Yt = c + ΣφiYt-i + εt + Σθjεt-j',
+    'ARIMA(p,d,q)：d为差分阶数，先差分d次使序列平稳，再拟合ARMA',
+    'ACF（自相关函数）：衡量Yt与Yt-k的相关性，MA(q)在q阶后截尾',
+    'PACF（偏自相关）：控制中间滞后后的Yt与Yt-k的相关性，AR(p)在p阶后截尾',
+    '模型选择：根据ACF/PACF模式确定p,q，使用AIC/BIC比较',
+    'Box-Jenkins方法：识别→估计→诊断→预测'
+  ]},
+  { name: '协整与误差修正（ECM）', items: [
+    '协整：两个或多个I(1)序列的线性组合为I(0)，即存在长期均衡关系',
+    'Engle-Granger两步法：（1）协整回归 Yt = α + βXt + εt（2）检验ε̂t的平稳性',
+    '若ε̂t平稳→存在协整关系，β̂是长期参数的一致估计',
+    '误差修正模型（ECM）：ΔYt = α + γ·ECMt-1 + βΔXt + vt，ECM = 上期偏离均衡的程度',
+    'ECM中的γ为调整速度系数（应<0，负反馈），表示向均衡回归的速度',
+    'Johansen检验：检验多变量协整关系个数（迹检验、最大特征根检验）',
+    'Granger因果检验：检验X的滞后是否有助于预测Y（注意≠真正因果关系）'
+  ]},
+  { name: 'VAR模型', items: [
+    'VAR(p)：多变量时间序列的联立方程组，每个变量对自身的p阶滞后和其他变量的p阶滞后回归',
+    '二元VAR(1)：Yt = c1 + φ11Yt-1 + φ12Zt-1 + ε1t；Zt = c2 + φ21Yt-1 + φ22Zt-1 + ε2t',
+    '滞后阶数选择：AIC/BIC/HQ准则，确保残差为白噪声',
+    '脉冲响应函数（IRF）：一个标准差的冲击对系统中各变量的动态影响路径',
+    '方差分解（FEVD）：各变量的结构冲击对内生变量预测误差方差的贡献比例',
+    '结构VAR（SVAR）：对残差施加约束以识别因果结构',
+    'Stata：varsoc y z（定阶）, var y z, lags(1/4), irf create model1, step(10)'
+  ]}
+];
+
+function renderTS() {
+  document.getElementById('tsContent').innerHTML = tsData.map(t => `
+    <div class="content-card">
+      <h3>${t.name}</h3>
+      <ul>${t.items.map(i => `<li>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+const panelData = [
+  { name: '面板数据概述', items: [
+    '面板数据 = 多个个体（N）× 多个时期（T）的数据结构',
+    '优势：（1）控制不可观测的个体异质性（2）提供更多信息和变异（3）可分析动态调整过程',
+    '平衡面板：每个个体在所有时期都有观测；非平衡面板：有个体缺失某些时期',
+    '长面板（T大N小）vs 短面板（N大T小）：估计方法不同',
+    '常见符号：Yit，i=1..N为个体，t=1..T为时间'
+  ]},
+  { name: '混合OLS与LSDV', items: [
+    '混合OLS（Pooled OLS）：忽略个体差异，直接Yit = α + βXit + εit',
+    '若存在个体效应时混合OLS不一致（遗漏变量偏误）',
+    'LSDV（最小二乘虚拟变量法）：加入N-1个个体虚拟变量，等价于固定效应',
+    'LSDV的R²通常很高，但N大时参数过多（虚拟变量陷阱）'
+  ]},
+  { name: '固定效应模型（FE）', items: [
+    '模型：Yit = αi + βXit + εit，αi为个体固定效应（不随时间变化）',
+    '组内变换（Within）：对每个个体去均值，Yit-Ȳi = β(Xit-X̄i) + (εit-ε̄i)，消去αi',
+    'FE估计量 = 组内OLS估计量，只利用组内随时间变化的变异',
+    '优点：允许αi与Xit相关（比RE更稳健）',
+    '缺点：不随时间变化的变量的系数不可估计（如性别）',
+    'F检验：H0: α1=α2=...=αN（即混合OLS vs FE），拒绝H0则选FE'
+  ]},
+  { name: '随机效应模型（RE）', items: [
+    '模型：Yit = α + βXit + ui + εit，ui ~ iid(0,σu²) 为随机个体效应',
+    'RE假设ui与Xit不相关（关键假设！），否则RE不一致',
+    'FGLS估计：利用组内和组间变异加权估计，比FE更有效（若假设成立）',
+    'Breusch-Pagan LM检验：H0: σu²=0（混合OLS vs RE）',
+    'Hausman检验：H0: Cov(ui,Xit)=0（RE vs FE）',
+    '若Hausman检验p<0.05则拒绝RE（FE更可靠），反之可接受RE'
+  ]},
+  { name: '工具变量法（IV/2SLS）', items: [
+    '内生性：E[ε|X] ≠ 0，原因包括遗漏变量、反向因果、测量误差',
+    '工具变量Z需满足：（1）相关性 Cov(Z,X) ≠ 0（2）外生性 Cov(Z,ε)=0',
+    '2SLS第一阶段：X = π0 + π1Z + v，得X̂（提取外生部分）',
+    '2SLS第二阶段：Y = β0 + β1X̂ + ε，用拟合值做回归',
+    '恰好识别（1个IV=1个内生变量）vs 过度识别（多个IV）',
+    '弱工具变量：F<10（第一阶段F统计量），弱IV导致2SLS有偏',
+    '过度识别检验（Sargan/Hansen J检验）：H0: IV外生，J~χ²(过度识别个数)',
+    'Durbin-Wu-Hausman检验：H0: 变量外生（OLS vs IV），检验是否需要IV'
+  ]}
+];
+
+function renderPanel() {
+  document.getElementById('panelContent').innerHTML = panelData.map(p => `
+    <div class="content-card">
+      <h3>${p.name}</h3>
+      <ul>${p.items.map(i => `<li>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+const logitData = [
+  { name: '二元Logit模型', items: [
+    '适用：因变量Y为0/1二元变量（如是否购买、是否违约）',
+    '潜变量模型：Y* = Xβ + ε，Y=1当Y*>0，ε服从逻辑分布',
+    'P(Y=1|X) = Λ(Xβ) = e^(Xβ)/(1+e^(Xβ))，S型曲线',
+    '系数解释：正系数表示X增加→Y=1概率增加，但边际效应非线性',
+    '优势比（Odds Ratio）：OR = e^β，解释为X增加一单位，odds(e事件发生/不发生)乘以OR倍',
+    '边际效应：∂P/∂Xj = βj·Λ(Xβ)·(1-Λ(Xβ))，通常在均值处计算（MEM）'
+  ]},
+  { name: '二元Probit模型', items: [
+    '与Logit的区别：ε服从标准正态分布而非逻辑分布',
+    'P(Y=1|X) = Φ(Xβ)，其中Φ(·)为标准正态CDF',
+    'Logit与Probit的结果通常非常相似（系数量级不同，但边际效应接近）',
+    '通常Logit尾部更厚，若极端值较多时可选择Logit',
+    '拟合优度：McFadden R² = 1 - lnL/lnL₀（伪R²）',
+    'AIC/BIC用于模型比较：AIC = -2lnL + 2k，BIC = -2lnL + k·ln(n)'
+  ]},
+  { name: '多项选择模型', items: [
+    '多项Logit（MNL）：因变量有>2个无序类别（如交通方式：汽车/公交/地铁）',
+    'P(Y=j|X) = e^(Xβj) / Σe^(Xβk)，j=1..J，需设一个基准组（β=0）',
+    'IIA假设（无关方案的独立性）：任意两个选择项的概率比不受其他选项影响',
+    'Hausman-McFadden检验用于检验IIA假设',
+    '嵌套Logit（Nested Logit）：允许组内相关，放松IIA',
+    '条件Logit（Conditional Logit）：解释变量随选择项变化（如价格、时间）'
+  ]},
+  { name: '有序选择模型', items: [
+    '适用：因变量为有序分类（如满意度：差/中/好/非常好）',
+    '有序Logit/Probit：Y* = Xβ + ε，Y=1 if Y*≤µ1, Y=2 if µ1<Y*≤µ2, ...',
+    'µ1<µ2<...<µJ-1为切点（thresholds），与系数同时估计',
+    '平行回归假设：解释变量对不同类别间的影响相同（比例优势假设）',
+    'Brant检验用于检验平行回归假设是否成立',
+    '若平行回归假设不成立，可使用广义有序Logit（gologit2）'
+  ]}
+];
+
+function renderLogit() {
+  document.getElementById('logitContent').innerHTML = logitData.map(l => `
+    <div class="content-card">
+      <h3>${l.name}</h3>
+      <ul>${l.items.map(i => `<li>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+const softData = [
+  { id: 'stata', name: 'Stata', items: [
+    '导入数据：use "file.dta", clear / import excel "file.xlsx", sheet("Sheet1") firstrow',
+    '描述统计：summarize y x1 x2, detail / tabulate x1 / correlate y x1 x2',
+    'OLS回归：reg y x1 x2 x3 / reg y x1 x2 x3, robust（稳健标准误）',
+    '虚拟变量：reg y x1 i.x2（自动生成虚拟变量）/ tab x1, gen(d_)，reg y d_*',
+    '交互项：reg y x1 x2 c.x1#c.x2（连续变量）/ reg y x1 i.x2 i.x1#i.x2（分类）',
+    'VIF：reg y x1 x2 x3; estat vif',
+    '异方差检验：reg y x1 x2; estat hettest / imtest, white',
+    '自相关检验（时序）：tsset time; reg y x1 x2; estat dwatson / estat bgodfrey',
+    '固定效应：xtset id year; xtreg y x1 x2, fe / reghdfe y x1 x2, absorb(id)',
+    '随机效应：xtreg y x1 x2, re / Hausman检验：hausman fe re',
+    '2SLS：ivreg2 y (x1 = z1 z2) x2 x3, robust / first',
+    'Logit：logit y x1 x2, or（优势比） / margins, dydx(*) atmeans（边际效应）',
+    'ARIMA：arima y, arima(p,d,q) / predict yhat',
+    'VAR：varsoc y z x; var y z x, lags(1/4); irf create m1, step(10)',
+    '导出结果：outreg2 using result.doc, replace / esttab using result.csv'
+  ]},
+  { id: 'r', name: 'R语言', items: [
+    '读数据：df <- read.csv("data.csv") / readxl::read_excel("data.xlsx")',
+    '描述统计：summary(df) / psych::describe(df) / cor(df[,c("y","x1","x2")])',
+    'OLS回归：reg <- lm(y ~ x1 + x2, data=df); summary(reg)',
+    '稳健标准误：library(lmtest); coeftest(reg, vcov=vcovHC(reg, type="HC1"))',
+    '固定效应：library(fixest); feols(y ~ x1 + x2 | id, data=df)',
+    '随机效应：library(plm); plm(y ~ x1 + x2, data=df, index=c("id","year"), model="random")',
+    'Hausman检验：phtest(fe_model, re_model)',
+    '2SLS：library(AER); ivreg(y ~ x1 + x2 | x2 + z, data=df)',
+    'Logit/Probit：glm(y ~ x1 + x2, data=df, family=binomial(link="logit"))',
+    '边际效应：library(margins); margins(model)',
+    '时间序列：library(tseries); adf.test(y); library(forecast); auto.arima(y)',
+    'VAR：library(vars); VAR(df, p=2, type="const"); irf(var_model)',
+    'stargazer包：stargazer(reg1, reg2, type="text", out="result.txt")',
+    'tidyverse：ggplot2画图、dplyr数据操作、tidyr数据整理'
+  ]},
+  { id: 'python', name: 'Python', items: [
+    '读取数据：import pandas as pd; df = pd.read_csv("data.csv") / pd.read_excel("data.xlsx")',
+    '描述统计：df.describe() / df[["y","x1","x2"]].corr()',
+    'OLS回归：import statsmodels.api as sm; X = sm.add_constant(df[["x1","x2"]]); model = sm.OLS(df["y"], X).fit(); print(model.summary())',
+    '稳健标准误：model = sm.OLS(y, X).fit(cov_type=\'HC1\')',
+    '逐步回归：statsmodels.formula.api.ols("y~x1+x2+x3", data=df).fit()',
+    '固定效应：import linearmodels as lm; model = lm.PanelOLS(y, X, entity_effects=True).fit()',
+    'Logit：model = sm.Logit(df["y"], sm.add_constant(df[["x1","x2"]])).fit(); model.summary()',
+    '边际效应：model.get_margeff(at=\'mean\').summary()',
+    '时间序列（ARIMA）：from statsmodels.tsa.arima.model import ARIMA; model = ARIMA(y, order=(p,d,q)).fit()',
+    'ADF检验：from statsmodels.tsa.stattools import adfuller; adfuller(y)',
+    'VAR：from statsmodels.tsa.vector_ar.var_model import VAR; model = VAR(df).fit(maxlags=4)',
+    '画图：import matplotlib.pyplot as plt; import seaborn as sns',
+    'sklearn：from sklearn.linear_model import LinearRegression, LogisticRegression'
+  ]}
+];
+
+let currentSoft = 'stata';
+
+function renderSoftNav() {
+  document.getElementById('softNav').innerHTML = softData.map(s =>
+    `<span class="subnav-item ${s.id === currentSoft ? 'active' : ''}" onclick="switchSoft('${s.id}')">${s.name}</span>`
+  ).join('');
+}
+
+function switchSoft(id) {
+  currentSoft = id;
+  renderSoftNav();
+  renderSoft();
+}
+
+function renderSoft() {
+  const s = softData.find(x => x.id === currentSoft);
+  if(!s) return;
+  document.getElementById('softContent').innerHTML = `
+    <div style="background:var(--bg-card2);border-radius:8px;padding:12px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:0.85rem;color:var(--primary);font-weight:600">${s.name} 常用计量命令</span>
+      <span style="font-size:0.7rem;color:var(--text3)">共 ${s.items.length} 条</span>
+    </div>
+    ${s.items.map((cmd,i) => `<div class="content-card"><h3><span class="tag tag-purple">${i+1}</span></h3><p><code style="color:var(--gold);font-size:0.8rem">${cmd}</code></p></div>`).join('')}
+  `;
+}
+
+const formulaData = [
+  { name: 'OLS估计量', formula: 'β̂ = (X\'X)⁻¹X\'Y', note: '多元线性回归OLS估计的矩阵表达式，最小化残差平方和' },
+  { name: 'OLS方差', formula: 'Var(β̂|X) = σ²(X\'X)⁻¹', note: '在经典假设下，β̂的条件方差-协方差矩阵' },
+  { name: 'σ²估计量', formula: 'σ̂² = RSS/(n-k) = Σ(yi-ŷi)²/(n-k)', note: '误差项方差的无偏估计，k为参数个数（含截距）' },
+  { name: '拟合优度 R²', formula: 'R² = 1 - RSS/TSS = 1 - Σ(yi-ŷi)² / Σ(yi-ȳ)²', note: '衡量模型对Y变异的解释程度，介于0和1之间' },
+  { name: '调整R²', formula: 'R̄² = 1 - (1-R²)(n-1)/(n-k)', note: '惩罚多余变量，用于模型比较' },
+  { name: 'F统计量', formula: 'F = [(RSSr-RSSu)/q] / [RSSu/(n-k)] ~ F(q, n-k)', note: '检验q个线性约束的联合显著性' },
+  { name: 't统计量', formula: 'tj = (β̂j - βj0) / se(β̂j) ~ t(n-k)', note: '检验单个系数是否等于βj0，通常βj0=0' },
+  { name: 'VIF（方差膨胀因子）', formula: 'VIFj = 1/(1-Rj²)', note: 'Rj²为Xj对其他自变量回归的R²，VIF>10严重共线性' },
+  { name: 'BP异方差检验', formula: 'LM = n·R²(ε̂²~X) ~ χ²(k)', note: 'Breusch-Pagan检验，H0: 同方差' },
+  { name: 'DW自相关检验', formula: 'DW = Σ(ε̂t-ε̂t-1)² / Σε̂t² ≈ 2(1-ρ̂)', note: 'Durbin-Watson，DW≈2无自相关，显著<2正自相关' },
+  { name: 'ADF单位根检验', formula: 'ΔYt = α + βt + γYt-1 + ΣδiΔYt-i + εt', note: 'H0: γ=0（存在单位根），γ<0则拒绝' },
+  { name: 'Logit概率', formula: 'P(Y=1|X) = e^(Xβ) / (1+e^(Xβ)) = Λ(Xβ)', note: '二元Logit模型的成功概率' },
+  { name: 'FE组内变换', formula: 'Yit-Ȳi = β(Xit-X̄i) + (εit-ε̄i)', note: '固定效应模型的组内去均值变换，消去αi' },
+  { name: 'Hausman检验', formula: 'H = (β̂FE-β̂RE)\'[Var(β̂FE)-Var(β̂RE)]⁻¹(β̂FE-β̂RE) ~ χ²(k)', note: '检验FE vs RE，拒绝H0则选择FE' },
+  { name: '2SLS估计量', formula: 'β̂2SLS = (X\'PZX)⁻¹X\'PZY, PZ = Z(Z\'Z)⁻¹Z\'', note: '两阶段最小二乘估计量，PZ为Z的投影矩阵' }
+];
+
+function renderFormula() {
+  document.getElementById('formulaContent').innerHTML = formulaData.map(f => `
+    <div class="content-card">
+      <h3>${f.name}</h3>
+      <div class="formula">${f.formula}</div>
+      <div class="note">${f.note}</div>
+    </div>`).join('');
+}
+
+const checklistData = [
+  { phase: '基础入门', items: ['理解随机变量和概率分布', '掌握期望、方差、协方差概念', '理解大数定律和中心极限定理', '理解假设检验（t检验、p值）', '掌握置信区间的计算和解释', '理解计量经济学的核心问题（因果vs相关）'] },
+  { phase: '线性回归', items: ['理解一元线性回归OLS估计', '掌握多元线性回归和矩阵形式', '理解Gauss-Markov假设（BLUE）', '掌握R²、调整R²和F检验', '学会解读回归结果', '掌握虚拟变量和交互项的使用'] },
+  { phase: '模型诊断', items: ['理解异方差的含义和后果', '掌握BP检验和White检验', '学会使用稳健标准误', '理解自相关的含义和后果', '掌握DW检验和BG检验', '理解多重共线性和VIF'] },
+  { phase: '时间序列', items: ['理解平稳性的含义', '掌握ADF单位根检验', '理解ARIMA模型的识别和估计', '掌握ACF和PACF的解读', '理解协整和误差修正模型', '了解VAR模型和Granger因果检验'] },
+  { phase: '面板与IV', items: ['理解面板数据结构', '掌握FE和RE模型', '学会做Hausman检验', '理解内生性问题', '掌握2SLS两阶段最小二乘', '掌握弱工具变量检验方法'] },
+  { phase: '进阶专题', items: ['理解Logit/Probit模型', '掌握解释变量系数的解读（边际效应、优势比）', '了解多项Logit和有序Logit', '掌握Stata/R的基本操作', '学会输出规范的回归结果表格', '能独立完成一篇实证分析论文'] }
+];
+
+function renderChecklist() {
+  const saved = JSON.parse(localStorage.getItem('metrics_cl') || '{}');
+  let html = '', total = 0, done = 0;
+  checklistData.forEach(p => {
+    const items = saved[p.phase] || {};
+    html += `<div class="content-card"><h3>${p.phase}</h3>`;
+    p.items.forEach((item, i) => {
+      const c = items[i] || false;
+      if(c) done++;
+      total++;
+      html += `<div class="checklist-item${c?' done':''}" onclick="toggleCL('${p.phase}',${i})">
+        <input type="checkbox"${c?' checked':''}><span class="label">${item}</span>
+      </div>`;
+    });
+    html += `<div style="font-size:0.72rem;color:var(--text3);margin-top:4px">${Object.values(items).filter(Boolean).length}/${p.items.length}</div>`;
+    html += '</div>';
+  });
+  document.getElementById('checklistContent').innerHTML = html;
+  document.getElementById('clFill').style.width = total ? (done/total*100)+'%' : '0%';
+}
+
+function toggleCL(phase, idx) {
+  const saved = JSON.parse(localStorage.getItem('metrics_cl') || '{}');
+  if(!saved[phase]) saved[phase] = {};
+  saved[phase][idx] = !saved[phase][idx];
+  localStorage.setItem('metrics_cl', JSON.stringify(saved));
+  renderChecklist();
+}
+
+function scrollToSection(id) { document.getElementById(id)?.scrollIntoView({behavior:'smooth'}); }
+function scrollToTop() { window.scrollTo({top:0,behavior:'smooth'}); }
+
+renderReview();
+renderRegNav();
+renderReg();
+renderDiag();
+renderTS();
+renderPanel();
+renderLogit();
+renderSoftNav();
+renderSoft();
+renderFormula();
+renderChecklist();
+</script>
+</body>
+</html>
